@@ -1,0 +1,13 @@
+includes:
+    - vendor/phpstan/phpstan-phpunit/extension.neon
+
+parameters:
+    level: 8
+    phpVersion:
+        min: 80200
+        max: 80499
+    paths:
+        - src
+        - config
+        - tests
+    tmpDir: build/phpstan

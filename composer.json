@@ -1,0 +1,92 @@
+{
+    "name": "appforge-solution/laravel-hu-carriers",
+    "description": "One fluent API for Hungary's parcel carriers: GLS Hungary (MyGLS), MPL (Magyar Posta), Foxpost and Packeta. Works with Laravel or plain PHP.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "laravel",
+        "shipping",
+        "parcel",
+        "gls",
+        "mygls",
+        "mpl",
+        "magyar posta",
+        "foxpost",
+        "packeta",
+        "zasilkovna",
+        "hungary",
+        "label",
+        "tracking"
+    ],
+    "homepage": "https://github.com/appforge-solution/laravel-hu-carriers",
+    "support": {
+        "issues": "https://github.com/appforge-solution/laravel-hu-carriers/issues",
+        "source": "https://github.com/appforge-solution/laravel-hu-carriers"
+    },
+    "authors": [
+        {
+            "name": "AppForge Solution Kft.",
+            "homepage": "https://appforge.hu"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "ext-ctype": "*",
+        "ext-dom": "*",
+        "ext-json": "*",
+        "ext-libxml": "*",
+        "ext-mbstring": "*",
+        "ext-simplexml": "*",
+        "guzzlehttp/guzzle": "^7.8",
+        "psr/simple-cache": "^2.0 || ^3.0"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.18",
+        "orchestra/testbench": "^9.0 || ^10.0",
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpunit/phpunit": "^11.5"
+    },
+    "suggest": {
+        "illuminate/support": "Laravel ^11.0 || ^12.0 for the service provider, facade and publishable config"
+    },
+    "conflict": {
+        "laravel/framework": "<11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "AppForge\\HuCarriers\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "AppForge\\HuCarriers\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "format": "pint",
+        "lint": "pint --test",
+        "check": [
+            "@lint",
+            "@analyse",
+            "@test"
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "AppForge\\HuCarriers\\HuCarriersServiceProvider"
+            ],
+            "aliases": {
+                "HuCarriers": "AppForge\\HuCarriers\\Facades\\HuCarriers"
+            }
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

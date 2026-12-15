@@ -1,0 +1,21 @@
+# appforge-solution/laravel-hu-carriers
+
+> Unified PHP 8.2+ and Laravel 11/12 shipping package for GLS Hungary (MyGLS), MPL (Magyar Posta API v2), Foxpost, and Packeta. Works with Laravel auto-discovery (`HuCarriers` facade) or standalone PHP.
+
+## Install
+
+- Composer: `composer require appforge-solution/laravel-hu-carriers`
+- Agent Skill: `npx skills add Appforge-Solution/laravel-hu-carriers`
+
+## Public Surface (`AppForge\HuCarriers`)
+
+- Facade / Manager: `HuCarriers::gls()`, `::mpl()`, `::foxpost()`, `::packeta()`, `::driver($name)`, named accounts `::gls('secondary')`
+- Interface `CarrierDriver`: `createParcel(ParcelRequest)`, `getLabel($id, ?LabelFormat)`, `deleteParcel($id)`, `track($tracking)`, `pickupPoints($filters)`
+- DTOs: `Address`, `ParcelRequest` (fluent builder), `ParcelResult`, `LabelResult`, `TrackingResult`, `TrackingEvent`, `PickupPoint`, `ManifestResult`
+- Enum `CarrierStatus`: `Pending`, `LabelCreated`, `InTransit`, `OutForDelivery`, `ReadyForPickup`, `Delivered`, `Returned`, `Cancelled`, `Exception`, `Unknown` (`isFinal()`)
+- Helpers: `WcfDate`, `GlsStreetSplitter`, `HungarianPhoneNormalizer`
+
+## Links
+
+- Source: https://github.com/Appforge-Solution/laravel-hu-carriers
+- Maintainer: AppForge Solution Kft. (https://appforge.hu)

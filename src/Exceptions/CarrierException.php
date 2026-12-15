@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AppForge\HuCarriers\Exceptions;
+
+use Throwable;
+
+/**
+ * The carrier answered, but refused the request or answered with something
+ * that could not be used.
+ */
+class CarrierException extends HuCarriersException
+{
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    public function __construct(
+        public readonly string $carrier,
+        string $message,
+        public readonly ?string $errorCode = null,
+        public readonly ?int $httpStatus = null,
+        public readonly ?string $responseBody = null,
+        public readonly array $context = [],
+        ?Throwable $previous = null,
+    ) {
+        parent::__construct(sprintf('[%s] %s', $carrier, $message), 0, $previous);
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    public static function withCode(string $carrier, string $errorCode, string $message, array $context = []): static
+    {
+        /** @phpstan-ignore new.static */
+        return new static($carrier, $message, $errorCode, null, null, $context);
+    }
+
+    public static function http(string $carrier, string $operation, int $status, string $body): static
+    {
+        /** @phpstan-ignore new.static */
+        return new static($carrier, sprintf('%s answered HTTP %d', $operation, $status), (string) $status, $status, $body);
+    }
+
+    public static function invalidResponse(string $carrier, string $operation, ?string $body = null): static
+    {
+        /** @phpstan-ignore new.static */
+        return new static($carrier, sprintf('%s returned an unexpected response', $operation), 'invalid_response', null, $body);
+    }
+}

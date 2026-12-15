@@ -7,8 +7,8 @@ namespace AppForge\HuCarriers\Http;
 use AppForge\HuCarriers\Exceptions\ConnectionException;
 use GuzzleHttp\Client;
 use GuzzleHttp\ClientInterface;
+use GuzzleHttp\Exception\BadResponseException;
 use GuzzleHttp\Exception\GuzzleException;
-use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\RequestOptions;
 
 /**
@@ -56,16 +56,10 @@ final class Transport
                     (string) $response->getBody(),
                     $response->getHeaders(),
                 );
-            } catch (RequestException $exception) {
+            } catch (BadResponseException $exception) {
                 $response = $exception->getResponse();
 
-                if ($response !== null) {
-                    return new HttpResponse($response->getStatusCode(), (string) $response->getBody(), $response->getHeaders());
-                }
-
-                if ($attempt >= $attempts) {
-                    throw $this->connectionFailed($method, $url, $exception);
-                }
+                return new HttpResponse($response->getStatusCode(), (string) $response->getBody(), $response->getHeaders());
             } catch (GuzzleException $exception) {
                 if ($attempt >= $attempts) {
                     throw $this->connectionFailed($method, $url, $exception);

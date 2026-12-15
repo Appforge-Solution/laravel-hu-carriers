@@ -1,6 +1,11 @@
-# Laravel HU Carriers
+# Laravel HU Carriers — GLS, MPL, Foxpost & Packeta for PHP & Laravel
 
-One fluent API for Hungary's four big parcel carriers: **GLS Hungary (MyGLS)**, **MPL (Magyar Posta)**, **Foxpost** and **Packeta**. Create parcels, download labels, cancel, track with one normalised status, and list parcel lockers and pickup points. It works in Laravel 11/12 (facade + publishable config) and in plain PHP 8.2+.
+[![CI](https://github.com/Appforge-Solution/laravel-hu-carriers/actions/workflows/ci.yml/badge.svg)](https://github.com/Appforge-Solution/laravel-hu-carriers/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![PHP 8.2–8.5](https://img.shields.io/badge/PHP-8.2--8.5-777BB4.svg)](composer.json)
+[![Laravel 11–13](https://img.shields.io/badge/Laravel-11%20%7C%2012%20%7C%2013-FF2D20.svg)](composer.json)
+
+One fluent API for Hungary's four big parcel carriers: **GLS Hungary (MyGLS)**, **MPL (Magyar Posta API v2)**, **Foxpost** and **Packeta**. Create parcels, download labels, cancel, track with one normalised status, and list parcel lockers and pickup points. Works in **Laravel 11, 12, and 13** (facade + publishable config) and in standalone **PHP 8.2–8.5**. See [llms.txt](llms.txt) for a concise AI-agent reference.
 
 ```php
 $result = HuCarriers::gls()->createParcel(
@@ -13,7 +18,9 @@ $result = HuCarriers::gls()->createParcel(
 );
 
 $result->trackingNumber;          // "700000000016"
-$result->label->saveTo('label.pdf');
+if ($result->hasLabel()) {
+    $result->label->saveTo('label.pdf');
+}
 ```
 
 ## Contents
@@ -96,7 +103,9 @@ All four use the same request object. The sender below comes from the config.
 $parcel = HuCarriers::gls()->createParcel(
     ParcelRequest::make()->reference('ORD-1001')->recipient($recipient)->weightGrams(1500)->cod(19990)->pickupPoint('1054-01')
 );
-$parcel->label->saveTo(storage_path("labels/{$parcel->trackingNumber}.pdf"));
+if ($parcel->hasLabel()) {
+    $parcel->label->saveTo(storage_path("labels/{$parcel->trackingNumber}.pdf"));
+}
 ```
 
 **MPL** — label inline; close the day before the courier comes:
@@ -136,7 +145,7 @@ Every driver implements `AppForge\HuCarriers\Contracts\CarrierDriver`:
 | `track(string $trackingNumber)` | `TrackingResult`: normalised `status`, `rawStatus`, `events` (oldest first) |
 | `pickupPoints(array $filters = [])` | `list<PickupPoint>` |
 
-Pass `$result->reference()` to `getLabel()` and `deleteParcel()`: it is the id each carrier needs there (the GLS ParcelId, the MPL consignment number, the Foxpost/Packeta barcode).
+Pass `$result->reference()` to `getLabel()` and `deleteParcel()`: it is the id each carrier needs there (the GLS ParcelId, the MPL consignment number, the Foxpost barcode, or the Packeta numeric packet ID).
 
 `LabelFormat` is `PdfA6` (100x150 mm, the default), `PdfA4` or `Zpl`. Not every carrier offers every format; an unsupported one throws `UnsupportedOperationException`.
 
@@ -315,7 +324,11 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
 
 HuCarriers::setHttpClient(new Client(['handler' => HandlerStack::create(new MockHandler([
-    new Response(200, [], json_encode(['PrintLabelsErrorList' => [], 'PrintLabelsInfoList' => [['ParcelId' => 1, 'ParcelNumber' => 700000000016]]])),
+    new Response(200, [], json_encode([
+        'Labels' => [37, 80, 68, 70, 45, 49, 46, 52],
+        'PrintLabelsErrorList' => [],
+        'PrintLabelsInfoList' => [['ParcelId' => 1, 'ParcelNumber' => 700000000016]],
+    ])),
 ]))]));
 ```
 
@@ -331,4 +344,4 @@ MIT, see [LICENSE](LICENSE).
 
 ---
 
-<sub>Maintained by AppForge Solution Kft. (https://appforge.hu)</sub>
+<sub>Maintained by [AppForge Solution Kft.](https://appforge.hu) — custom enterprise ERP, e-commerce logistics, and production AI engineering in Budapest & the EU.</sub>

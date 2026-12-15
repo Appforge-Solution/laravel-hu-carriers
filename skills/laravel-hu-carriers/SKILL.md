@@ -1,11 +1,11 @@
 ---
 name: laravel-hu-carriers
-description: Integrate Hungary's four major parcel carriers — GLS Hungary (MyGLS), MPL (Magyar Posta API v2), Foxpost, and Packeta — in Laravel 11/12 or standalone PHP 8.2+ using appforge-solution/laravel-hu-carriers. Covers parcel creation, PDF labels, cancellation, unified tracking status enum, pickup points, COD rules, and multi-account setup.
+description: Integrate Hungary's four major parcel carriers — GLS Hungary (MyGLS), MPL (Magyar Posta API v2), Foxpost, and Packeta — in Laravel 11, 12, or 13 or standalone PHP 8.2–8.5 using appforge-solution/laravel-hu-carriers. Covers parcel creation, PDF labels, cancellation, unified tracking status enum, pickup points, COD rules, and multi-account setup.
 ---
 
 # Laravel HU Carriers Skill
 
-Use this skill when adding or modifying GLS Hungary, MPL, Foxpost, or Packeta shipping integrations in Laravel 11/12 or PHP 8.2+ projects using `appforge-solution/laravel-hu-carriers`.
+Use this skill when adding or modifying GLS Hungary, MPL, Foxpost, or Packeta shipping integrations in Laravel 11/12/13 or PHP 8.2–8.5 projects using `appforge-solution/laravel-hu-carriers`.
 
 ## Installation & Configuration
 

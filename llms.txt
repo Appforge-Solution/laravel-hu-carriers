@@ -1,6 +1,6 @@
 # appforge-solution/laravel-hu-carriers
 
-> Unified PHP 8.2+ and Laravel 11/12 shipping package for GLS Hungary (MyGLS), MPL (Magyar Posta API v2), Foxpost, and Packeta. Works with Laravel auto-discovery (`HuCarriers` facade) or standalone PHP.
+> Unified PHP 8.2–8.5 and Laravel 11/12/13 shipping package for GLS Hungary (MyGLS), MPL (Magyar Posta API v2), Foxpost, and Packeta. Works with Laravel auto-discovery (`HuCarriers` facade) or standalone PHP.
 
 ## Install
 
@@ -18,4 +18,4 @@
 ## Links
 
 - Source: https://github.com/Appforge-Solution/laravel-hu-carriers
-- Maintainer: AppForge Solution Kft. (https://appforge.hu)
+- Maintainer: [AppForge Solution Kft.](https://appforge.hu)

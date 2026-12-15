@@ -43,6 +43,25 @@ final class Arr
     }
 
     /**
+     * The string-keyed entries of an array, e.g. a decoded JSON object or a
+     * settings array; integer keys are dropped.
+     *
+     * @param  array<array-key, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public static function stringKeyed(array $data): array
+    {
+        $result = [];
+        foreach ($data as $key => $value) {
+            if (is_string($key)) {
+                $result[$key] = $value;
+            }
+        }
+
+        return $result;
+    }
+
+    /**
      * Array values that are themselves arrays.
      *
      * @param  array<array-key, mixed>  $data

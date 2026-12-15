@@ -11,17 +11,21 @@ use AppForge\HuCarriers\Enums\Carrier;
 use AppForge\HuCarriers\Enums\CarrierStatus;
 use AppForge\HuCarriers\Facades\HuCarriers;
 use AppForge\HuCarriers\HuCarriersServiceProvider;
+use AppForge\HuCarriers\Tests\ReadsPayloads;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
+use Illuminate\Contracts\Config\Repository;
 use Illuminate\Support\ServiceProvider;
 use Orchestra\Testbench\TestCase;
 use Psr\Http\Message\RequestInterface;
 
 final class ServiceProviderTest extends TestCase
 {
+    use ReadsPayloads;
+
     /** @var list<RequestInterface> */
     private array $requests = [];
 
@@ -37,15 +41,16 @@ final class ServiceProviderTest extends TestCase
 
     protected function defineEnvironment($app): void
     {
-        $app['config']->set('cache.default', 'array');
-        $app['config']->set('hu-carriers.sender', ['name' => 'Example Kft.', 'postcode' => '1054', 'city' => 'Budapest', 'street' => 'Szabadság tér 7.', 'country' => 'HU', 'phone' => '+3612345678', 'email' => 'shop@example.com']);
-        $app['config']->set('hu-carriers.carriers.gls.username', 'main@example.com');
-        $app['config']->set('hu-carriers.carriers.gls.password', 'main-secret');
-        $app['config']->set('hu-carriers.carriers.gls.client_number', '100');
-        $app['config']->set('hu-carriers.carriers.gls.accounts.secondary', ['username' => 'second@example.com', 'password' => 'second-secret', 'client_number' => '200']);
-        $app['config']->set('hu-carriers.carriers.mpl.client_id', 'example-client');
-        $app['config']->set('hu-carriers.carriers.mpl.client_secret', 'example-secret');
-        $app['config']->set('hu-carriers.carriers.mpl.accounting_code', '9000001');
+        $config = $app->make(Repository::class);
+        $config->set('cache.default', 'array');
+        $config->set('hu-carriers.sender', ['name' => 'Example Kft.', 'postcode' => '1054', 'city' => 'Budapest', 'street' => 'Szabadság tér 7.', 'country' => 'HU', 'phone' => '+3612345678', 'email' => 'shop@example.com']);
+        $config->set('hu-carriers.carriers.gls.username', 'main@example.com');
+        $config->set('hu-carriers.carriers.gls.password', 'main-secret');
+        $config->set('hu-carriers.carriers.gls.client_number', '100');
+        $config->set('hu-carriers.carriers.gls.accounts.secondary', ['username' => 'second@example.com', 'password' => 'second-secret', 'client_number' => '200']);
+        $config->set('hu-carriers.carriers.mpl.client_id', 'example-client');
+        $config->set('hu-carriers.carriers.mpl.client_secret', 'example-secret');
+        $config->set('hu-carriers.carriers.mpl.accounting_code', '9000001');
     }
 
     /**
@@ -125,7 +130,7 @@ final class ServiceProviderTest extends TestCase
 
         $sent = json_decode((string) $this->requests[0]->getBody(), true);
         $this->assertIsArray($sent);
-        $this->assertSame('Example Kft.', $sent['ParcelList'][0]['PickupAddress']['Name'], 'The default sender comes from the config.');
+        $this->assertSame('Example Kft.', self::at($sent, 'ParcelList', 0, 'PickupAddress', 'Name'), 'The default sender comes from the config.');
     }
 
     public function test_the_mpl_token_lives_in_the_laravel_cache(): void
@@ -138,7 +143,7 @@ final class ServiceProviderTest extends TestCase
         ]);
 
         HuCarriers::mpl()->getLabel('PK1');
-        HuCarriers::getFacadeRoot()->forgetDrivers();
+        app(CarrierManager::class)->forgetDrivers();
         HuCarriers::mpl()->getLabel('PK1');
 
         $this->assertCount(3, $this->requests, 'One token request, two label requests.');

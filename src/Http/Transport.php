@@ -10,12 +10,23 @@ use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\BadResponseException;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\RequestOptions;
+use Psr\Http\Message\ResponseInterface;
 
 /**
  * The single place HTTP leaves the package. Every call has a timeout, never
  * throws on an HTTP error status (drivers turn those into CarrierException
  * with the carrier's own message), and retries a connection failure only
  * for calls the caller marks as safe to repeat.
+ *
+ * @phpstan-type GuzzleOptions array{
+ *     headers?: array<string, string>,
+ *     json?: mixed,
+ *     body?: string,
+ *     query?: array<string, string>,
+ *     form_params?: array<string, string>,
+ *     auth?: array{0: string, 1: string},
+ *     allow_redirects?: bool,
+ * }
  *
  * @internal
  */
@@ -34,7 +45,7 @@ final class Transport
     }
 
     /**
-     * @param  array<string, mixed>  $options  Guzzle request options
+     * @param  GuzzleOptions  $options  Guzzle request options
      */
     public function send(string $method, string $url, array $options = [], bool $idempotent = false): HttpResponse
     {
@@ -54,12 +65,12 @@ final class Transport
                 return new HttpResponse(
                     $response->getStatusCode(),
                     (string) $response->getBody(),
-                    $response->getHeaders(),
+                    self::headers($response),
                 );
             } catch (BadResponseException $exception) {
                 $response = $exception->getResponse();
 
-                return new HttpResponse($response->getStatusCode(), (string) $response->getBody(), $response->getHeaders());
+                return new HttpResponse($response->getStatusCode(), (string) $response->getBody(), self::headers($response));
             } catch (GuzzleException $exception) {
                 if ($attempt >= $attempts) {
                     throw $this->connectionFailed($method, $url, $exception);
@@ -68,6 +79,19 @@ final class Transport
 
             usleep(200_000 * $attempt);
         }
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    private static function headers(ResponseInterface $response): array
+    {
+        $headers = [];
+        foreach ($response->getHeaders() as $name => $values) {
+            $headers[(string) $name] = array_values($values);
+        }
+
+        return $headers;
     }
 
     private function connectionFailed(string $method, string $url, GuzzleException $exception): ConnectionException

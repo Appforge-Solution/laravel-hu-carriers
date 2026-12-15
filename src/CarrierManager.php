@@ -11,17 +11,18 @@ use AppForge\HuCarriers\Foxpost\FoxpostDriver;
 use AppForge\HuCarriers\Gls\GlsDriver;
 use AppForge\HuCarriers\Mpl\MplDriver;
 use AppForge\HuCarriers\Packeta\PacketaDriver;
+use AppForge\HuCarriers\Support\Arr;
 use AppForge\HuCarriers\Support\ArrayCache;
 use Closure;
 use GuzzleHttp\ClientInterface;
 use Psr\SimpleCache\CacheInterface;
 
 /**
- * Builds and remembers carrier drivers from one settings array, the same
- * array config/hu-carriers.php returns. Use it through the HuCarriers facade
- * in Laravel, or directly in plain PHP:
+ * Builds and remembers carrier drivers from one settings array, shaped like
+ * the array config/hu-carriers.php returns. Use it through the HuCarriers
+ * facade in Laravel, or directly in plain PHP with your own settings array:
  *
- *     $carriers = new CarrierManager(require 'config/hu-carriers.php');
+ *     $carriers = new CarrierManager($settings);
  *     $carriers->gls()->track('123456789012');
  *     $carriers->gls('secondary')->createParcel($request);
  */
@@ -151,8 +152,7 @@ class CarrierManager
 
         $shared = array_intersect_key($this->config, array_flip(['timezone', 'timeout', 'connect_timeout', 'retries', 'sender']));
 
-        /** @var array<string, mixed> */
-        return array_replace($shared, array_filter($settings, static fn (mixed $value): bool => $value !== null));
+        return Arr::stringKeyed(array_replace($shared, array_filter($settings, static fn (mixed $value): bool => $value !== null)));
     }
 
     /**
@@ -161,7 +161,8 @@ class CarrierManager
     public function accounts(string $carrier): array
     {
         $carriers = is_array($this->config['carriers'] ?? null) ? $this->config['carriers'] : $this->config;
-        $accounts = is_array($carriers[$carrier]['accounts'] ?? null) ? $carriers[$carrier]['accounts'] : [];
+        $settings = is_array($carriers[$carrier] ?? null) ? $carriers[$carrier] : [];
+        $accounts = is_array($settings['accounts'] ?? null) ? $settings['accounts'] : [];
 
         return ['default', ...array_map('strval', array_keys($accounts))];
     }

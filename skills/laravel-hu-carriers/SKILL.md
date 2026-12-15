@@ -19,7 +19,7 @@ GLS, MPL, and Foxpost default to sandbox mode (`*_SANDBOX=true`) until explicitl
 ## Core API (`AppForge\HuCarriers`)
 
 - Facade: `HuCarriers::gls()`, `HuCarriers::mpl()`, `HuCarriers::foxpost()`, `HuCarriers::packeta()`, `HuCarriers::driver('gls')`, named multi-account `HuCarriers::gls('secondary')`.
-- Standalone (no Laravel): instantiate `CarrierManager` with a config array or construct `GlsDriver`, `MplDriver`, `FoxpostDriver`, `PacketaDriver` directly with Guzzle + optional PSR-16 cache.
+- Standalone (no Laravel): instantiate `CarrierManager` with a settings array (e.g. `['carriers' => ['gls' => ['username' => $config['gls_username'], ...]]]`) or construct `GlsDriver`, `MplDriver`, `FoxpostDriver`, `PacketaDriver` directly with Guzzle + optional PSR-16 cache. Pass credentials explicitly; the package never reads environment variables. In Laravel apps, `env()` belongs only in `config/hu-carriers.php` so `php artisan config:cache` keeps working.
 - Unified `CarrierDriver` methods:
   - `createParcel(ParcelRequest $request): ParcelResult`
   - `getLabel(string $idOrTracking, ?LabelFormat $format = null): LabelResult`

@@ -72,8 +72,7 @@ abstract class AbstractDriver implements CarrierDriver
      */
     protected function sender(ParcelRequest $request): Address
     {
-        $default = $this->config->array('sender');
-        /** @var array<string, mixed> $default */
+        $default = Arr::stringKeyed($this->config->array('sender'));
         $fallback = Arr::string($default, 'name') === '' ? null : Address::fromArray($default);
 
         return $request->senderOr($fallback)

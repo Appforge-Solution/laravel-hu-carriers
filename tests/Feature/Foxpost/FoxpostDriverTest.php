@@ -90,7 +90,7 @@ final class FoxpostDriverTest extends TestCase
             ParcelRequest::make()->reference('ORD-3002')->recipient(self::recipient())->note('Kapukód 12')->option('size', 'm')->option('fragile', true),
         );
 
-        $payload = $this->requestJson(0)[0];
+        $payload = self::arrayAt($this->requestJson(0), 0);
         $this->assertArrayNotHasKey('destination', $payload);
         $this->assertSame('1117', $payload['recipientZip']);
         $this->assertSame('Budapest', $payload['recipientCity']);
@@ -245,7 +245,7 @@ final class FoxpostDriverTest extends TestCase
         $driver = $this->driver(self::json(['valid' => true]), self::pdf());
 
         $this->assertTrue($driver->updateParcel('CLFOX0012345678', self::parcel()->cod(10000)));
-        $sent = $this->requestJson(0)[0];
+        $sent = self::arrayAt($this->requestJson(0), 0);
         $this->assertSame('CLFOX0012345678', $sent['barcode']);
         $this->assertSame(10000, $sent['cod']);
         $this->assertSame('Kovács Péter', $sent['recipientName']);

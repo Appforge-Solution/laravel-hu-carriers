@@ -77,8 +77,7 @@ final class GlsClient
             throw CarrierException::invalidResponse('gls', $method, $response->body);
         }
 
-        /** @var array<string, mixed> $body */
-        return $body;
+        return Arr::stringKeyed($body);
     }
 
     /**

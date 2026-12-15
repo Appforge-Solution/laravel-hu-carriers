@@ -297,21 +297,31 @@ HuCarriers::driver('mpl', 'warehouse-2')->track($number);
 use AppForge\HuCarriers\CarrierManager;
 use AppForge\HuCarriers\Gls\GlsDriver;
 
+// $config comes from your application's own configuration layer (secrets manager, config file, DI container).
+$config = [
+    'gls_username' => 'api@example.com',
+    'gls_password' => 'your-gls-password',
+    'gls_client_number' => 12345,
+    'foxpost_username' => 'your-foxpost-username',
+    'foxpost_password' => 'your-foxpost-password',
+    'foxpost_api_key' => 'your-foxpost-api-key',
+];
+
 $carriers = new CarrierManager([
     'sender' => ['name' => 'Example Kft.', 'postcode' => '1054', 'city' => 'Budapest', 'street' => 'Szabadság tér 7.'],
     'carriers' => [
-        'gls' => ['username' => 'api@example.com', 'password' => '…', 'client_number' => 12345, 'sandbox' => true],
-        'foxpost' => ['username' => '…', 'password' => '…', 'api_key' => '…'],
+        'gls' => ['username' => $config['gls_username'], 'password' => $config['gls_password'], 'client_number' => $config['gls_client_number'], 'sandbox' => true],
+        'foxpost' => ['username' => $config['foxpost_username'], 'password' => $config['foxpost_password'], 'api_key' => $config['foxpost_api_key']],
     ],
 ]);
 
 $carriers->gls()->track('700000000016');
 
 // or a single driver
-$gls = new GlsDriver(['username' => 'api@example.com', 'password' => '…', 'client_number' => 12345]);
+$gls = new GlsDriver(['username' => $config['gls_username'], 'password' => $config['gls_password'], 'client_number' => $config['gls_client_number']]);
 ```
 
-Both accept an optional Guzzle client and any PSR-16 cache: `new CarrierManager($config, $guzzle, $cache)`.
+Both accept an optional Guzzle client and any PSR-16 cache: `new CarrierManager($settings, $guzzle, $cache)`. The package never reads environment variables itself. In Laravel apps, keep credentials in `config/hu-carriers.php` (the only place `env()` belongs) and use the `HuCarriers` facade, so `php artisan config:cache` keeps working.
 
 ## Testing your code
 

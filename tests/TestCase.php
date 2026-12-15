@@ -18,6 +18,8 @@ use Throwable;
 
 abstract class TestCase extends BaseTestCase
 {
+    use ReadsPayloads;
+
     /** @var list<RequestInterface> every request sent, failed ones included */
     protected array $requests = [];
 

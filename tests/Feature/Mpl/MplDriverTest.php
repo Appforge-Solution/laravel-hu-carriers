@@ -88,21 +88,21 @@ final class MplDriverTest extends TestCase
         $this->assertSame('9000001', $create->getHeaderLine('X-Accounting-Code'));
         $this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', $create->getHeaderLine('X-Request-ID'));
 
-        $payload = $this->requestJson(1)[0];
+        $payload = self::arrayAt($this->requestJson(1), 0);
         $this->assertSame('ORD-2001', $payload['orderId']);
         $this->assertSame('ORD-2001', $payload['webshopId']);
         $this->assertSame('A6', $payload['labelType']);
-        $this->assertSame('9000001', $payload['sender']['agreement']);
-        $this->assertSame('11111111-22222222-33333333', $payload['sender']['accountNo']);
+        $this->assertSame('9000001', self::at($payload, 'sender', 'agreement'));
+        $this->assertSame('11111111-22222222-33333333', self::at($payload, 'sender', 'accountNo'));
         $this->assertSame('UV_AT', $payload['paymentMode']);
-        $this->assertSame('Szabadság tér 7.', $payload['sender']['address']['address']);
-        $this->assertSame('+3612345678', $payload['sender']['contact']['phone']);
-        $this->assertSame(['value' => '1500', 'unit' => 'g'], $payload['item'][0]['weight']);
-        $this->assertSame(['basic' => 'A_175_UZL', 'extra' => ['K_ORZ', 'K_UVT'], 'deliveryMode' => 'HA', 'cod' => '12990', 'value' => '12990'], $payload['item'][0]['services']);
-        $this->assertSame('Kovács Péter', $payload['recipient']['contact']['name']);
-        $this->assertSame('+36301234567', $payload['recipient']['contact']['phone']);
-        $this->assertSame('Infopark sétány 1.', $payload['recipient']['address']['address']);
-        $this->assertSame(50, mb_strlen($payload['recipient']['address']['remark']));
+        $this->assertSame('Szabadság tér 7.', self::at($payload, 'sender', 'address', 'address'));
+        $this->assertSame('+3612345678', self::at($payload, 'sender', 'contact', 'phone'));
+        $this->assertSame(['value' => '1500', 'unit' => 'g'], self::at($payload, 'item', 0, 'weight'));
+        $this->assertSame(['basic' => 'A_175_UZL', 'extra' => ['K_ORZ', 'K_UVT'], 'deliveryMode' => 'HA', 'cod' => '12990', 'value' => '12990'], self::at($payload, 'item', 0, 'services'));
+        $this->assertSame('Kovács Péter', self::at($payload, 'recipient', 'contact', 'name'));
+        $this->assertSame('+36301234567', self::at($payload, 'recipient', 'contact', 'phone'));
+        $this->assertSame('Infopark sétány 1.', self::at($payload, 'recipient', 'address', 'address'));
+        $this->assertSame(50, mb_strlen(self::stringAt($payload, 'recipient', 'address', 'remark')));
         $this->assertSame('10', $payload['packageRetention']);
     }
 
@@ -169,12 +169,12 @@ final class MplDriverTest extends TestCase
             ParcelRequest::make()->reference('ORD-2002')->sender(self::sender())->recipient(self::recipient())->weightGrams(800)->pickupPoint($locker)->note('ignored'),
         );
 
-        $payload = $this->requestJson(1)[0];
-        $this->assertSame('CS', $payload['item'][0]['services']['deliveryMode']);
-        $this->assertSame(['K_ORZ'], $payload['item'][0]['services']['extra']);
-        $this->assertSame('12 sz. automata - Example Center', $payload['recipient']['address']['parcelPickupSite']);
-        $this->assertSame('1117', $payload['recipient']['address']['postCode']);
-        $this->assertArrayNotHasKey('remark', $payload['recipient']['address']);
+        $payload = self::arrayAt($this->requestJson(1), 0);
+        $this->assertSame('CS', self::at($payload, 'item', 0, 'services', 'deliveryMode'));
+        $this->assertSame(['K_ORZ'], self::at($payload, 'item', 0, 'services', 'extra'));
+        $this->assertSame('12 sz. automata - Example Center', self::at($payload, 'recipient', 'address', 'parcelPickupSite'));
+        $this->assertSame('1117', self::at($payload, 'recipient', 'address', 'postCode'));
+        $this->assertArrayNotHasKey('remark', self::arrayAt($payload, 'recipient', 'address'));
         $this->assertArrayNotHasKey('paymentMode', $payload);
         $this->assertSame('5', $payload['packageRetention']);
     }
@@ -185,11 +185,11 @@ final class MplDriverTest extends TestCase
             ParcelRequest::make()->reference('ORD-2003')->sender(self::sender())->recipient(self::recipient())->weightGrams(3000)->parcelCount(2)->pickupPoint('Budapest 54 posta'),
         );
 
-        $payload = $this->requestJson(1)[0];
-        $this->assertCount(2, $payload['item']);
-        $this->assertSame('PP', $payload['item'][1]['services']['deliveryMode']);
-        $this->assertSame('1500', $payload['item'][1]['weight']['value']);
-        $this->assertSame('Budapest 54 posta', $payload['recipient']['address']['parcelPickupSite']);
+        $payload = self::arrayAt($this->requestJson(1), 0);
+        $this->assertCount(2, self::arrayAt($payload, 'item'));
+        $this->assertSame('PP', self::at($payload, 'item', 1, 'services', 'deliveryMode'));
+        $this->assertSame('1500', self::at($payload, 'item', 1, 'weight', 'value'));
+        $this->assertSame('Budapest 54 posta', self::at($payload, 'recipient', 'address', 'parcelPickupSite'));
     }
 
     public function test_point_parcels_over_20_kg_are_refused(): void

@@ -19,6 +19,8 @@ use SensitiveParameter;
  * server returns, minus a minute. Every business call carries the
  * X-Accounting-Code header (vevőkód) and a fresh X-Request-ID. A 401 drops
  * the cached token and repeats the call once with a new one.
+ *
+ * @phpstan-import-type GuzzleOptions from Transport
  */
 final class MplClient
 {
@@ -47,7 +49,7 @@ final class MplClient
     }
 
     /**
-     * @param  array<string, mixed>  $options  Guzzle request options
+     * @param  GuzzleOptions  $options  Guzzle request options
      */
     public function send(string $method, string $url, array $options = [], bool $idempotent = false): HttpResponse
     {
@@ -142,10 +144,11 @@ final class MplClient
             $lock = $this->cache->lock($key.'.lock', 10);
 
             if (is_object($lock) && method_exists($lock, 'block')) {
-                /** @var string $lockedToken */
                 $lockedToken = $lock->block(10, $fetch);
 
-                return $lockedToken;
+                if (is_string($lockedToken)) {
+                    return $lockedToken;
+                }
             }
         }
 
@@ -186,12 +189,12 @@ final class MplClient
     }
 
     /**
-     * @param  array<string, mixed>  $options
-     * @return array<string, mixed>
+     * @param  GuzzleOptions  $options
+     * @return GuzzleOptions
      */
     private function authorised(array $options, string $token): array
     {
-        $headers = is_array($options['headers'] ?? null) ? $options['headers'] : [];
+        $headers = $options['headers'] ?? [];
 
         $options['headers'] = [
             'Accept' => 'application/json',

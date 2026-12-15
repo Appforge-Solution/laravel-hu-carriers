@@ -89,11 +89,11 @@ final class GlsDriverTest extends TestCase
         $this->assertCount(64, $body['Password']);
         $this->assertSame([221, 175, 53, 161, 147, 97, 122, 186], array_slice($body['Password'], 0, 8));
 
-        $parcel = $body['ParcelList'][0];
+        $parcel = self::arrayAt($body, 'ParcelList', 0);
         $this->assertSame(12345, $parcel['ClientNumber']);
         $this->assertSame('ORD-1001', $parcel['ClientReference']);
         $this->assertSame(1, $parcel['Count']);
-        $this->assertMatchesRegularExpression('#^/Date\(\d{13}\)/$#', $parcel['PickupDate']);
+        $this->assertMatchesRegularExpression('#^/Date\(\d{13}\)/$#', self::stringAt($parcel, 'PickupDate'));
         $this->assertSame([['Code' => 'PSD', 'PSDParameter' => ['StringValue' => '1054-01']]], $parcel['ServiceList']);
         $this->assertEquals(19990, $parcel['CODAmount']);
         $this->assertSame('ORD-1001', $parcel['CODReference']);
@@ -112,9 +112,9 @@ final class GlsDriverTest extends TestCase
             'ContactEmail' => 'peter@example.com',
         ], $parcel['DeliveryAddress']);
 
-        $this->assertSame('Example Kft.', $parcel['PickupAddress']['Name']);
-        $this->assertSame('Szabadság tér', $parcel['PickupAddress']['Street']);
-        $this->assertSame('7', $parcel['PickupAddress']['HouseNumber']);
+        $this->assertSame('Example Kft.', self::at($parcel, 'PickupAddress', 'Name'));
+        $this->assertSame('Szabadság tér', self::at($parcel, 'PickupAddress', 'Street'));
+        $this->assertSame('7', self::at($parcel, 'PickupAddress', 'HouseNumber'));
     }
 
     public function test_home_delivery_prints_the_courier_note_and_swaps_misplaced_house_numbers(): void
@@ -136,18 +136,18 @@ final class GlsDriverTest extends TestCase
                 ->option('services', ['SM2', ['Code' => 'FDS', 'FDSParameter' => ['Value' => 'peter@example.com']]]),
         );
 
-        $parcel = $this->requestJson(0)['ParcelList'][0];
+        $parcel = self::arrayAt($this->requestJson(0), 'ParcelList', 0);
         $this->assertSame('Könyv | Kapukód: 12 2. emelet', $parcel['Content']);
-        $this->assertSame('Példa utca', $parcel['DeliveryAddress']['Street']);
-        $this->assertSame('14', $parcel['DeliveryAddress']['HouseNumber']);
-        $this->assertSame('Example Bt.', $parcel['DeliveryAddress']['Name']);
-        $this->assertSame('Nagy Anna', $parcel['DeliveryAddress']['ContactName']);
-        $this->assertArrayNotHasKey('ContactEmail', $parcel['DeliveryAddress']);
+        $this->assertSame('Példa utca', self::at($parcel, 'DeliveryAddress', 'Street'));
+        $this->assertSame('14', self::at($parcel, 'DeliveryAddress', 'HouseNumber'));
+        $this->assertSame('Example Bt.', self::at($parcel, 'DeliveryAddress', 'Name'));
+        $this->assertSame('Nagy Anna', self::at($parcel, 'DeliveryAddress', 'ContactName'));
+        $this->assertArrayNotHasKey('ContactEmail', self::arrayAt($parcel, 'DeliveryAddress'));
         $this->assertArrayNotHasKey('CODAmount', $parcel);
         $this->assertSame(2, $parcel['Count']);
-        $this->assertCount(2, $parcel['ParcelPropertyList']);
-        $this->assertSame(30, $parcel['ParcelPropertyList'][0]['Length']);
-        $this->assertEquals(1.25, $parcel['ParcelPropertyList'][0]['Weight']);
+        $this->assertCount(2, self::arrayAt($parcel, 'ParcelPropertyList'));
+        $this->assertSame(30, self::at($parcel, 'ParcelPropertyList', 0, 'Length'));
+        $this->assertEquals(1.25, self::at($parcel, 'ParcelPropertyList', 0, 'Weight'));
         $this->assertSame([['Code' => 'SM2'], ['Code' => 'FDS', 'FDSParameter' => ['Value' => 'peter@example.com']]], $parcel['ServiceList']);
     }
 
@@ -160,11 +160,11 @@ final class GlsDriverTest extends TestCase
             ParcelRequest::make()->reference('ORD-1003')->sender(self::sender())->recipient($recipient)->pickupPoint($point)->note('Not for lockers'),
         );
 
-        $parcel = $this->requestJson(0)['ParcelList'][0];
-        $this->assertSame('Minta sétány', $parcel['DeliveryAddress']['Street']);
-        $this->assertSame('3', $parcel['DeliveryAddress']['HouseNumber']);
+        $parcel = self::arrayAt($this->requestJson(0), 'ParcelList', 0);
+        $this->assertSame('Minta sétány', self::at($parcel, 'DeliveryAddress', 'Street'));
+        $this->assertSame('3', self::at($parcel, 'DeliveryAddress', 'HouseNumber'));
         $this->assertSame('ORD-1003', $parcel['Content']);
-        $this->assertSame('1117-LOCKER', $parcel['ServiceList'][0]['PSDParameter']['StringValue']);
+        $this->assertSame('1117-LOCKER', self::at($parcel, 'ServiceList', 0, 'PSDParameter', 'StringValue'));
     }
 
     public function test_floor_and_door_details_are_sent_in_house_number_info(): void
@@ -175,7 +175,7 @@ final class GlsDriverTest extends TestCase
             ParcelRequest::make()->reference('ORD-1004')->sender(self::sender())->recipient($recipient),
         );
 
-        $address = $this->requestJson(0)['ParcelList'][0]['DeliveryAddress'];
+        $address = self::arrayAt($this->requestJson(0), 'ParcelList', 0, 'DeliveryAddress');
         $this->assertSame('Andrássy út', $address['Street']);
         $this->assertSame('60', $address['HouseNumber']);
         $this->assertSame('III/12', $address['HouseNumberInfo']);
@@ -192,7 +192,7 @@ final class GlsDriverTest extends TestCase
 
         $driver->createParcel(ParcelRequest::make()->reference('ORD-1')->recipient(self::recipient()));
 
-        $this->assertSame('Default Sender Kft.', $this->requestJson(0)['ParcelList'][0]['PickupAddress']['Name']);
+        $this->assertSame('Default Sender Kft.', self::at($this->requestJson(0), 'ParcelList', 0, 'PickupAddress', 'Name'));
     }
 
     public function test_a_missing_sender_is_refused_before_any_request(): void
@@ -231,7 +231,7 @@ final class GlsDriverTest extends TestCase
         $this->assertSame('4711001', $result->parcelId);
         $this->assertTrue($result->raw['recovered']);
         $this->assertStringEndsWith('/GetParcelList', (string) $this->request(1)->getUri());
-        $this->assertMatchesRegularExpression('#^/Date\(\d+\)/$#', $this->requestJson(1)['PrintDateFrom']);
+        $this->assertMatchesRegularExpression('#^/Date\(\d+\)/$#', self::stringAt($this->requestJson(1), 'PrintDateFrom'));
     }
 
     public function test_a_refused_parcel_raises_the_gls_error_code(): void
@@ -249,7 +249,7 @@ final class GlsDriverTest extends TestCase
             $this->assertSame('gls', $exception->carrier);
             $this->assertSame('13', $exception->errorCode);
             $this->assertStringContainsString('Parcel validation issue', $exception->getMessage());
-            $this->assertSame(['ORD-1001'], $exception->context['errors'][0]['client_references']);
+            $this->assertSame(['ORD-1001'], self::at($exception->context, 'errors', 0, 'client_references'));
         }
     }
 

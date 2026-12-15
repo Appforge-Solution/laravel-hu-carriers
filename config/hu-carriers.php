@@ -49,9 +49,9 @@ return [
     */
 
     'timezone' => env('HU_CARRIERS_TIMEZONE', 'Europe/Budapest'),
-    'timeout' => (float) env('HU_CARRIERS_TIMEOUT', 15),
-    'connect_timeout' => (float) env('HU_CARRIERS_CONNECT_TIMEOUT', 5),
-    'retries' => (int) env('HU_CARRIERS_RETRIES', 1),
+    'timeout' => filter_var(env('HU_CARRIERS_TIMEOUT', 15), FILTER_VALIDATE_FLOAT, ['options' => ['default' => 15.0]]),
+    'connect_timeout' => filter_var(env('HU_CARRIERS_CONNECT_TIMEOUT', 5), FILTER_VALIDATE_FLOAT, ['options' => ['default' => 5.0]]),
+    'retries' => filter_var(env('HU_CARRIERS_RETRIES', 1), FILTER_VALIDATE_INT, ['options' => ['default' => 1, 'min_range' => 0]]),
     'cache_store' => env('HU_CARRIERS_CACHE_STORE'),
 
     'carriers' => [

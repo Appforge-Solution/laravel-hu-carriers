@@ -18,6 +18,7 @@ use AppForge\HuCarriers\Exceptions\InvalidRequestException;
 use AppForge\HuCarriers\Exceptions\ParcelNotFoundException;
 use AppForge\HuCarriers\Exceptions\UnsupportedOperationException;
 use AppForge\HuCarriers\Http\HttpResponse;
+use AppForge\HuCarriers\Http\Transport;
 use AppForge\HuCarriers\Support\AbstractDriver;
 use AppForge\HuCarriers\Support\Arr;
 use AppForge\HuCarriers\Support\HungarianPhoneNormalizer;
@@ -35,6 +36,8 @@ use Exception;
  *
  * Settings: username, password, api_key, sandbox, default_size, base_url,
  * pickup_points_url.
+ *
+ * @phpstan-import-type GuzzleOptions from Transport
  */
 class FoxpostDriver extends AbstractDriver
 {
@@ -380,12 +383,12 @@ class FoxpostDriver extends AbstractDriver
     }
 
     /**
-     * @param  array<string, mixed>  $options
+     * @param  GuzzleOptions  $options
      */
     private function request(string $method, string $path, array $options = [], bool $idempotent = false): HttpResponse
     {
         $base = $this->config->string('base_url', $this->config->bool('sandbox', true) ? self::SANDBOX_URL : self::PRODUCTION_URL);
-        $headers = is_array($options['headers'] ?? null) ? $options['headers'] : [];
+        $headers = $options['headers'] ?? [];
 
         $options['auth'] = [$this->config->require('username'), $this->config->require('password')];
         $options['headers'] = ['Accept' => 'application/json', ...$headers, 'Api-key' => $this->config->require('api_key')];

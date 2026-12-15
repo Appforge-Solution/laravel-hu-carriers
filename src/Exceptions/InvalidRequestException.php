@@ -10,9 +10,8 @@ namespace AppForge\HuCarriers\Exceptions;
  */
 class InvalidRequestException extends HuCarriersException
 {
-    public static function because(string $carrier, string $reason): static
+    public static function because(string $carrier, string $reason): self
     {
-        /** @phpstan-ignore new.static */
-        return new static(sprintf('%s: %s', $carrier, $reason));
+        return new self(sprintf('%s: %s', $carrier, $reason));
     }
 }

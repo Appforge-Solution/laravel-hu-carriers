@@ -67,7 +67,7 @@ final class CarrierManagerTest extends TestCase
         $config = $manager->carrierConfig('gls', 'secondary');
         $this->assertSame('A4_2x2', $config['printer_type']);
         $this->assertSame(20, $config['timeout']);
-        $this->assertSame('Example Kft.', $config['sender']['name']);
+        $this->assertSame('Example Kft.', self::at($config, 'sender', 'name'));
         $this->assertArrayNotHasKey('accounts', $config);
         $this->assertSame(5, $manager->carrierConfig('foxpost')['timeout'], 'A carrier setting wins over the shared one.');
         $this->assertArrayNotHasKey('api_key', $manager->carrierConfig('packeta'), 'Null settings are dropped.');

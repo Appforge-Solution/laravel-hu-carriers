@@ -380,7 +380,10 @@ class GlsDriver extends AbstractDriver
 
         if ($request->isCod()) {
             $parcel['CODAmount'] = $request->getCodAmount();
-            $parcel['CODReference'] = (string) ($request->getOption('cod_reference') ?? $request->getReference() ?? '');
+            $codReference = $request->getOption('cod_reference');
+            $parcel['CODReference'] = is_string($codReference) || is_int($codReference)
+                ? (string) $codReference
+                : ($request->getReference() ?? '');
             $parcel['CODCurrency'] = $request->getCodCurrency();
         }
 

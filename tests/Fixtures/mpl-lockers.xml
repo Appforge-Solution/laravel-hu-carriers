@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<postInfo timestamp="2026-12-01T04:05:17">
+  <post isPostPoint="1" zipCode="1117">
+    <ID>300030</ID>
+    <name>12 sz. automata - Example Center</name>
+    <city>Budapest</city>
+    <street><name>Minta</name><type>sétány</type><houseNumber>3</houseNumber></street>
+    <gpsData><WGSLat>47,473100</WGSLat><WGSLon>19,045800</WGSLon></gpsData>
+    <workingHours culture="HU"><days><day>Hétfő</day><From1>00:00</From1><To1>24:00</To1></days></workingHours>
+    <ServicePointType>CS</ServicePointType>
+  </post>
+</postInfo>

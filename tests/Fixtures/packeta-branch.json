@@ -1,0 +1,27 @@
+{
+    "data": [
+        {
+            "id": 12345,
+            "name": "Z-Point Example Shop",
+            "street": "Példa utca 1.",
+            "city": "Budapest",
+            "zip": "1054",
+            "country": "hu",
+            "status": {"statusId": 1},
+            "latitude": "47.5021",
+            "longitude": "19.0502",
+            "maxWeight": 10,
+            "creditCardPayment": true,
+            "openingHours": {"regular": {"monday": "08:00–20:00"}}
+        },
+        {
+            "id": 12346,
+            "name": "Z-Point Bratislava",
+            "street": "Ulica 1",
+            "city": "Bratislava",
+            "zip": "811 01",
+            "country": "sk",
+            "status": {"statusId": 1}
+        }
+    ]
+}

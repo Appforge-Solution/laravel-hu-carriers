@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php }} / Laravel 12
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: ctype, dom, json, libxml, mbstring, simplexml
+          coverage: none
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Install dependencies (Laravel 12)
+        run: |
+          composer require "orchestra/testbench:^10.0" --dev --no-interaction --no-update
+          composer update --prefer-dist --no-interaction --no-progress
+
+      - name: Lint PHP files
+        run: find src config tests -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      - name: PHPStan
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+      - name: PHPUnit
+        run: vendor/bin/phpunit
+
+      - name: Standalone installation check (no Illuminate)
+        env:
+          COMPOSER_VENDOR_DIR: build/standalone
+        run: |
+          composer install --no-dev --no-interaction --no-progress
+          php -r '
+            require "build/standalone/autoload.php";
+            if (class_exists("Illuminate\\Support\\Facades\\Facade")) exit(1);
+            $mgr = new AppForge\HuCarriers\CarrierManager(["gls" => ["username" => "u", "password" => "p", "client_number" => 1]]);
+            if ($mgr->gls()->carrier()->value !== "gls") exit(1);
+          '
+
+  code-style:
+    name: Code style
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - run: composer update --prefer-dist --no-interaction --no-progress
+
+      - name: Pint
+        run: vendor/bin/pint --test

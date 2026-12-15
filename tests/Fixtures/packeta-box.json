@@ -1,0 +1,17 @@
+{
+    "data": [
+        {
+            "id": 67890,
+            "name": "Z-BOX Budapest, Minta út 5.",
+            "street": "Minta út 5.",
+            "city": "Budapest",
+            "zip": "1023",
+            "country": "hu",
+            "status": {"statusId": 1},
+            "latitude": "47.5217",
+            "longitude": "19.0331",
+            "maxWeight": 15,
+            "creditCardPayment": 0
+        }
+    ]
+}

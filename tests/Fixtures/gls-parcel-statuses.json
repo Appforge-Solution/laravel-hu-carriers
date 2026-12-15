@@ -1,0 +1,15 @@
+{
+    "ClientReference": "ORD-1001",
+    "DeliveryCountryCode": "HU",
+    "DeliveryZipCode": "1117",
+    "GetParcelStatusErrors": [],
+    "ParcelNumber": 700000000016,
+    "ParcelStatusList": [
+        {"DepotCity": "Budapest", "DepotNumber": "05", "StatusCode": "1", "StatusDate": "\/Date(1788712200000)\/", "StatusDescription": "A csomagot átvette a GLS.", "StatusInfo": ""},
+        {"DepotCity": "Budapest", "DepotNumber": "05", "StatusCode": "51", "StatusDate": "\/Date(1788681600000+0200)\/", "StatusDescription": "A csomag adatai rögzítve.", "StatusInfo": ""},
+        {"DepotCity": "Budapest", "DepotNumber": "05", "StatusCode": "4", "StatusDate": "\/Date(1788768000000)\/", "StatusDescription": "A csomag kézbesítése a mai napon várható.", "StatusInfo": "Futár: 0912"},
+        {"DepotCity": "Budapest", "DepotNumber": "05", "StatusCode": "5", "StatusDate": "\/Date(1788789600000)\/", "StatusDescription": "A csomag kézbesítve.", "StatusInfo": "Kovács P."}
+    ],
+    "POD": null,
+    "Weight": 1.5
+}

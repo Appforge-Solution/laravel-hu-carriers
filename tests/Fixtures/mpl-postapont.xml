@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<postInfo timestamp="2026-12-01T04:05:17">
+  <post isPostPoint="1" zipCode="1054">
+    <ID>100010</ID>
+    <name>Budapest 54 posta</name>
+    <city>Budapest</city>
+    <street><name>Példa</name><type>utca</type><houseNumber>10</houseNumber></street>
+    <gpsData><WGSLat>47,502100</WGSLat><WGSLon>19,050200</WGSLon></gpsData>
+    <workingHours culture="HU"><days><day>Hétfő</day><From1>08:00</From1><To1>18:00</To1></days></workingHours>
+    <ServicePointType>PM</ServicePointType>
+  </post>
+  <post isPostPoint="1" zipCode="9024">
+    <ID>200020</ID>
+    <name>PostaPont Example Shop Győr</name>
+    <city>Győr</city>
+    <street><name>Teszt</name><type>út</type><houseNumber>5</houseNumber></street>
+    <gpsData><WGSLat>47,687500</WGSLat><WGSLon>17,650400</WGSLon></gpsData>
+    <ServicePointType>PP</ServicePointType>
+  </post>
+</postInfo>

@@ -1,0 +1,31 @@
+{
+    "items": [
+        {
+            "id": "1054-01",
+            "goldId": "99001",
+            "name": "Example ParcelShop",
+            "type": "parcel-shop",
+            "contact": {"countryCode": "HU", "postalCode": "1054", "city": "Budapest", "address": "Példa utca 1."},
+            "location": [47.5021, 19.0502],
+            "hours": [[1, "08:00", "20:00"], [2, "08:00", "20:00"]],
+            "features": ["acceptsCash", "acceptsCard"],
+            "isActive": true
+        },
+        {
+            "id": "1117-LOCKER",
+            "name": "Example Locker",
+            "type": "parcel-locker",
+            "contact": {"countryCode": "HU", "postalCode": "1117", "city": "Budapest", "address": "Minta sétány 3."},
+            "location": [47.4731, 19.0458],
+            "features": ["acceptsCard"]
+        },
+        {
+            "id": "9024-01",
+            "name": "Closed Shop",
+            "type": "parcel-shop",
+            "contact": {"countryCode": "HU", "postalCode": "9024", "city": "Győr", "address": "Teszt út 5."},
+            "location": [47.6875, 17.6504],
+            "isActive": false
+        }
+    ]
+}

@@ -1,0 +1,46 @@
+[
+    {
+        "place_id": 1001,
+        "operator_id": "hu0001",
+        "name": "Example Plaza",
+        "country": "HU",
+        "zip": "1138",
+        "city": "Budapest",
+        "street": "Minta út 1.",
+        "geolat": "47.5567",
+        "geolng": "19.0723",
+        "allowed2": "ALL",
+        "isOutdoor": false,
+        "apmType": "A-BOX",
+        "cardPayment": true,
+        "cashPayment": false,
+        "open": {"hetfo": "06:00-22:00", "vasarnap": ""},
+        "closeDate": null
+    },
+    {
+        "place_id": 1002,
+        "operator_id": "hu0002",
+        "name": "Example Market Győr",
+        "country": "HU",
+        "zip": "9024",
+        "city": "Győr",
+        "street": "Teszt út 5.",
+        "geolat": "47.6631",
+        "geolng": "17.6398",
+        "allowed2": "ALL",
+        "cardPayment": true,
+        "cashPayment": true,
+        "closeDate": null
+    },
+    {
+        "place_id": 1003,
+        "operator_id": "hu0003",
+        "name": "Closed Locker",
+        "country": "HU",
+        "zip": "1011",
+        "city": "Budapest",
+        "street": "Zárt utca 9.",
+        "allowed2": "ALL",
+        "closeDate": "2026-11-30"
+    }
+]

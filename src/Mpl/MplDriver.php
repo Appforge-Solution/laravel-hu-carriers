@@ -22,6 +22,7 @@ use AppForge\HuCarriers\Exceptions\UnsupportedOperationException;
 use AppForge\HuCarriers\Support\AbstractDriver;
 use AppForge\HuCarriers\Support\Arr;
 use AppForge\HuCarriers\Support\HungarianPhoneNormalizer;
+use AppForge\HuCarriers\Support\Money;
 use AppForge\HuCarriers\Support\PickupPointFilter;
 use DateTimeImmutable;
 use SimpleXMLElement;
@@ -275,7 +276,7 @@ class MplDriver extends AbstractDriver
             throw InvalidRequestException::because('mpl', 'cash-on-delivery supports HUF only.');
         }
 
-        $cod = $request->isCod() ? (string) (int) round((float) $request->getCodAmount()) : null;
+        $cod = $request->isCod() ? (string) Money::wholeForints((float) $request->getCodAmount(), 'mpl', 'COD amount') : null;
         $extras = array_values(array_filter((array) ($request->getOption('extra_services') ?? $this->config->array('extra_services') ?: ['K_ORZ']), 'is_string'));
         $count = $request->getParcelCount();
         $items = [];

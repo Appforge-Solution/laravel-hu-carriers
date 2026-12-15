@@ -4,10 +4,15 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PHP 8.2–8.5](https://img.shields.io/badge/PHP-8.2--8.5-777BB4.svg)](composer.json)
 [![Laravel 11–13](https://img.shields.io/badge/Laravel-11%20%7C%2012%20%7C%2013-FF2D20.svg)](composer.json)
+[![PHPStan level 10](https://img.shields.io/badge/PHPStan-level%2010-2a5ea7.svg)](phpstan.neon)
 
 One fluent API for Hungary's four big parcel carriers: **GLS Hungary (MyGLS)**, **MPL (Magyar Posta API v2)**, **Foxpost** and **Packeta**. Create parcels, download labels, cancel, track with one normalised status, and list parcel lockers and pickup points. Works in **Laravel 11, 12, and 13** (facade + publishable config) and in standalone **PHP 8.2–8.5**. See [llms.txt](llms.txt) for a concise AI-agent reference.
 
 ```php
+use AppForge\HuCarriers\Data\Address;
+use AppForge\HuCarriers\Data\ParcelRequest;
+use AppForge\HuCarriers\Facades\HuCarriers;
+
 $result = HuCarriers::gls()->createParcel(
     ParcelRequest::make()
         ->reference('ORD-1001')
@@ -170,7 +175,7 @@ $request = ParcelRequest::make()
     ->weightGrams(1500)                        // or ->weightKg(1.5)
     ->dimensionsCm(30, 20, 10)                 // optional; picks the Foxpost locker size
     ->parcelCount(2)                           // GLS and MPL: two boxes, two labels
-    ->cod(19990, 'HUF')                        // cash on delivery
+    ->cod(19990, 'HUF')                        // cash on delivery: 19990, 19.95 or "19990"
     ->declaredValue(19990)                     // insurance / Packeta value; defaults to the COD amount
     ->pickupPoint('1054-01')                   // or a PickupPoint from pickupPoints()
     ->content('Könyv')                         // printed on the label
@@ -179,6 +184,8 @@ $request = ParcelRequest::make()
     ->withLabel()                              // fetch the label too where the carrier does not return it
     ->option('size', 'M');                     // carrier-specific extras, see below
 ```
+
+`cod()` and `declaredValue()` take a plain number or a numeric string. Forint amounts must be whole and other currencies have at most two decimals; a negative, `NAN`/`INF` or over-precise amount (`19990.5` HUF, `19.955` EUR) throws `InvalidRequestException` instead of being rounded.
 
 `Address::make(name, postcode, city, street, country = 'HU', phone, email, company, houseNumber)`. The house number may stay in the street; GLS gets it split out automatically. Phones in any common Hungarian form (`06…`, `0036…`, `+36 (30) …`) are normalised.
 
@@ -237,21 +244,12 @@ Read-only calls (tracking, labels, pickup points) are retried once after a conne
 
 ## Multiple accounts
 
-Add named accounts under a carrier; each one overrides only the keys it sets.
+Add named accounts under a carrier in the published `config/hu-carriers.php`; each one overrides only the keys it sets. For GLS, uncomment the `secondary` block there and fill in `.env`:
 
-```php
-// config/hu-carriers.php
-'gls' => [
-    'username' => env('GLS_HU_USERNAME'),
-    // ...
-    'accounts' => [
-        'secondary' => [
-            'username' => env('GLS_HU_SECONDARY_USERNAME'),
-            'password' => env('GLS_HU_SECONDARY_PASSWORD'),
-            'client_number' => env('GLS_HU_SECONDARY_CLIENT_NUMBER'),
-        ],
-    ],
-],
+```dotenv
+GLS_HU_SECONDARY_USERNAME=warehouse@example.com
+GLS_HU_SECONDARY_PASSWORD=
+GLS_HU_SECONDARY_CLIENT_NUMBER=67890
 ```
 
 ```php
@@ -265,7 +263,7 @@ HuCarriers::driver('mpl', 'warehouse-2')->track($number);
 
 - `createParcel()` uses MyGLS `PrintLabels`, returning the label in `$result->label` on initial creation (duplicate error 31 recovery via `GetParcelList` may return `null` unless `->withLabel()` is requested). Keep `$result->parcelId`: `getLabel()` and `deleteParcel()` need the GLS ParcelId, not the parcel number.
 - If the same request reaches GLS twice within a few minutes (ErrorCode 31), the parcel already printed under your reference is returned instead of failing.
-- `getLabels([$id1, $id2])` prints up to 99 parcels into one PDF; `modifyCod($parcelNumber, $amount)` changes COD after printing; `findByReference('ORD-1001')` finds today's parcels by reference.
+- `getLabels([$id1, $id2])` prints up to 99 parcels into one PDF; `modifyCod($parcelNumber, $amount, currency: 'EUR')` changes COD after printing (same amount rules as `cod()`, HUF by default); `findByReference('ORD-1001')` finds today's parcels by reference.
 - Options: `services` (extra MyGLS services, e.g. `['SM2']` or `[['Code' => 'FDS', 'FDSParameter' => [...]]]`), `insurance` (`true` adds INS with the declared value), `cod_reference`.
 - Printer types (`GLS_HU_PRINTER_TYPE`): `Connect` (A6 roll), `A4_2x2`, `A4_4x1`, `Thermo` (85x85 mm), `ThermoZPL`, `ShipItThermoPdf`.
 - Helpers you can use on their own: `GlsStreetSplitter::split('Váci utca 12.')`, `WcfDate::decode('/Date(1598911199000)/')`, `GlsAccount::hashPassword()` (the SHA-512 byte array MyGLS expects).
@@ -342,11 +340,11 @@ HuCarriers::setHttpClient(new Client(['handler' => HandlerStack::create(new Mock
 ]))]));
 ```
 
-Run the package's own checks with `composer check` (Pint, PHPStan level 8, PHPUnit).
+Run the package's own checks with `composer check` (Pint, PHPStan level 10, PHPUnit).
 
 ## Security
 
-Please report vulnerabilities privately, see [SECURITY.md](SECURITY.md).
+Credentials never live in object properties: `CarrierManager`, the drivers, their `Config` and the GLS, MPL and Packeta clients show them as `[redacted]` in `var_dump()`, `print_r()`, Symfony VarDumper and `json_encode()`, and `serialize()` throws `LogicException`. Please report vulnerabilities privately, see [SECURITY.md](SECURITY.md).
 
 ## License
 

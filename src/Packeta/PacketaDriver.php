@@ -186,11 +186,12 @@ class PacketaDriver extends AbstractDriver
      */
     public static function acceptsCod(float $amount, string $currency): bool
     {
-        $minor = (int) round($amount * 100);
-
-        if ($minor < 0 || abs($amount * 100 - $minor) > 0.0001) {
+        // Exact cents only: 5.0000001 is refused, never rounded to 5.
+        if (! is_finite($amount) || $amount < 0 || (float) sprintf('%.2F', $amount) !== $amount) {
             return false;
         }
+
+        $minor = (int) round($amount * 100);
 
         return match (strtoupper($currency)) {
             'HUF' => $minor % 500 === 0,

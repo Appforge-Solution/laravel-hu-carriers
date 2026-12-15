@@ -7,16 +7,21 @@ namespace AppForge\HuCarriers\Packeta;
 use AppForge\HuCarriers\Exceptions\CarrierException;
 use AppForge\HuCarriers\Exceptions\ParcelNotFoundException;
 use AppForge\HuCarriers\Http\Transport;
+use AppForge\HuCarriers\Support\GuardsSecrets;
+use AppForge\HuCarriers\Support\SecretVault;
 use DOMDocument;
 use DOMElement;
+use JsonSerializable;
 use SensitiveParameter;
 
 /**
  * Low-level gateway to the Packeta XML API (`https://www.zasilkovna.cz/api/rest`).
  * Writes are never repeated after a connection failure.
  */
-final class PacketaClient
+final class PacketaClient implements JsonSerializable
 {
+    use GuardsSecrets;
+
     public const ENDPOINT = 'https://www.zasilkovna.cz/api/rest';
 
     private const MAX_RESPONSE_BYTES = 12_000_000;
@@ -24,9 +29,27 @@ final class PacketaClient
     public function __construct(
         private readonly Transport $transport,
         #[SensitiveParameter]
-        private readonly string $apiPassword,
+        string $apiPassword,
         private readonly string $endpoint = self::ENDPOINT,
-    ) {}
+    ) {
+        SecretVault::put($this, ['apiPassword' => $apiPassword]);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function __debugInfo(): array
+    {
+        return ['apiPassword' => '[redacted]', 'endpoint' => $this->endpoint];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function jsonSerialize(): array
+    {
+        return $this->__debugInfo();
+    }
 
     /**
      * Calls an API method and returns its `<result>` element.
@@ -76,7 +99,7 @@ final class PacketaClient
         $document = new DOMDocument('1.0', 'UTF-8');
         $root = $document->createElement($method);
         $document->appendChild($root);
-        $this->append($document, $root, 'apiPassword', $this->apiPassword);
+        $this->append($document, $root, 'apiPassword', SecretVault::string($this, 'apiPassword'));
 
         foreach ($arguments as $name => $value) {
             if (is_array($value)) {

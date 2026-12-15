@@ -2,11 +2,11 @@
 
 ## Supported versions
 
-Security fixes go into the latest minor release of the current major version.
+The package has not reached 1.0 yet. Security fixes go into `main` and the latest `0.x` release.
 
-| Version | Supported |
-| ------- | --------- |
-| 1.x     | ✓         |
+| Version          | Supported |
+| ---------------- | --------- |
+| `main` / `0.x`   | ✓         |
 
 ## Reporting a vulnerability
 

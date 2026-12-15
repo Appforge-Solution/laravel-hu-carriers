@@ -6,6 +6,7 @@ namespace AppForge\HuCarriers\Data;
 
 use AppForge\HuCarriers\Enums\LabelFormat;
 use AppForge\HuCarriers\Exceptions\InvalidRequestException;
+use AppForge\HuCarriers\Support\Money;
 
 /**
  * Everything a carrier needs to create a parcel, built fluently:
@@ -128,27 +129,30 @@ final class ParcelRequest
 
     /**
      * Cash on delivery: the amount the courier collects from the recipient.
+     * Pass a plain number (`19990`, `19.95`) or a numeric string. Forints must
+     * be whole and other currencies have at most two decimals; a negative,
+     * non-finite or over-precise amount throws instead of being rounded.
      */
-    public function cod(float|int $amount, string $currency = 'HUF'): self
+    public function cod(int|float|string $amount, string $currency = 'HUF'): self
     {
-        if ($amount < 0) {
-            throw new InvalidRequestException('The COD amount cannot be negative.');
-        }
-
-        $this->codAmount = (float) $amount;
-        $this->codCurrency = strtoupper($currency);
+        $currency = strtoupper(trim($currency));
+        $this->codAmount = Money::amount($amount, $currency, 'COD amount');
+        $this->codCurrency = $currency;
 
         return $this;
     }
 
     /**
      * The value of the goods, for insurance and for carriers that require it
-     * (Packeta). Defaults to the COD amount when not set.
+     * (Packeta). Defaults to the COD amount when not set. The same rules as
+     * cod() apply; without a currency, the COD currency is assumed when the
+     * parcel is created.
      */
-    public function declaredValue(float|int $amount, ?string $currency = null): self
+    public function declaredValue(int|float|string $amount, ?string $currency = null): self
     {
-        $this->declaredValue = (float) $amount;
-        $this->declaredValueCurrency = $currency === null ? null : strtoupper($currency);
+        $currency = $currency === null ? null : strtoupper(trim($currency));
+        $this->declaredValue = Money::amount($amount, $currency ?? 'XXX', 'declared value', $currency === null ? 2 : null);
+        $this->declaredValueCurrency = $currency;
 
         return $this;
     }
@@ -274,7 +278,12 @@ final class ParcelRequest
 
     public function getDeclaredValue(): ?float
     {
-        return $this->declaredValue ?? ($this->isCod() ? $this->codAmount : null);
+        if ($this->declaredValue === null) {
+            return $this->isCod() ? $this->codAmount : null;
+        }
+
+        // Checked again here because the currency may have come from cod() later.
+        return Money::amount($this->declaredValue, $this->getDeclaredValueCurrency(), 'declared value');
     }
 
     public function getDeclaredValueCurrency(): string

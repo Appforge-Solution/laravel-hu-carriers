@@ -20,6 +20,7 @@ use AppForge\HuCarriers\Support\AbstractDriver;
 use AppForge\HuCarriers\Support\Arr;
 use AppForge\HuCarriers\Support\GlsStreetSplitter;
 use AppForge\HuCarriers\Support\HungarianPhoneNormalizer;
+use AppForge\HuCarriers\Support\Money;
 use AppForge\HuCarriers\Support\PickupPointFilter;
 use AppForge\HuCarriers\Support\WcfDate;
 use DateTimeImmutable;
@@ -262,11 +263,19 @@ class GlsDriver extends AbstractDriver
     }
 
     /**
-     * Changes the COD amount of a parcel that is already registered.
+     * Changes the COD amount of a parcel that is already registered. The
+     * amount follows the same rules as ParcelRequest::cod(): whole forints by
+     * default, at most two decimals when the parcel's COD is in another currency.
      */
-    public function modifyCod(string $parcelNumber, float|int $amount, ?string $reference = null): bool
+    public function modifyCod(string $parcelNumber, int|float|string $amount, ?string $reference = null, string $currency = 'HUF'): bool
     {
-        $payload = ['ParcelNumber' => (int) trim($parcelNumber), 'CODAmount' => (float) $amount];
+        try {
+            $amount = Money::amount($amount, $currency, 'COD amount');
+        } catch (InvalidRequestException $exception) {
+            throw InvalidRequestException::because('gls', $exception->getMessage());
+        }
+
+        $payload = ['ParcelNumber' => (int) trim($parcelNumber), 'CODAmount' => $amount];
 
         if ($reference !== null) {
             $payload['CODReference'] = $reference;
@@ -342,6 +351,10 @@ class GlsDriver extends AbstractDriver
         $declared = $request->getDeclaredValue();
 
         if ($request->getOption('insurance') === true && $declared !== null) {
+            if ($declared <= 0) {
+                throw InvalidRequestException::because('gls', 'insurance needs a positive declared value.');
+            }
+
             $services[] = ['Code' => 'INS', 'INSParameter' => ['Value' => $declared]];
         }
 

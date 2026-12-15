@@ -13,6 +13,7 @@ use AppForge\HuCarriers\Http\Transport;
 use DateTimeImmutable;
 use DateTimeZone;
 use GuzzleHttp\ClientInterface;
+use JsonSerializable;
 use Psr\SimpleCache\CacheInterface;
 
 /**
@@ -21,8 +22,10 @@ use Psr\SimpleCache\CacheInterface;
  *
  *     $gls = new GlsDriver(['username' => '...', 'password' => '...', 'client_number' => 12345]);
  */
-abstract class AbstractDriver implements CarrierDriver
+abstract class AbstractDriver implements CarrierDriver, JsonSerializable
 {
+    use GuardsSecrets;
+
     protected readonly Config $config;
 
     protected readonly Transport $transport;
@@ -50,6 +53,24 @@ abstract class AbstractDriver implements CarrierDriver
     public function config(): Config
     {
         return $this->config;
+    }
+
+    /**
+     * Drivers never show their credentials in dumps: the settings appear redacted.
+     *
+     * @return array<string, mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return ['carrier' => $this->name(), 'config' => $this->config->redacted()];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function jsonSerialize(): array
+    {
+        return $this->__debugInfo();
     }
 
     protected function name(): string

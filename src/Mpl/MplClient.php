@@ -8,6 +8,9 @@ use AppForge\HuCarriers\Exceptions\CarrierException;
 use AppForge\HuCarriers\Http\HttpResponse;
 use AppForge\HuCarriers\Http\Transport;
 use AppForge\HuCarriers\Support\Arr;
+use AppForge\HuCarriers\Support\GuardsSecrets;
+use AppForge\HuCarriers\Support\SecretVault;
+use JsonSerializable;
 use Psr\SimpleCache\CacheInterface;
 use SensitiveParameter;
 
@@ -22,8 +25,10 @@ use SensitiveParameter;
  *
  * @phpstan-import-type GuzzleOptions from Transport
  */
-final class MplClient
+final class MplClient implements JsonSerializable
 {
+    use GuardsSecrets;
+
     public const PRODUCTION_HOST = 'https://core.api.posta.hu';
 
     public const SANDBOX_HOST = 'https://sandbox.api.posta.hu';
@@ -33,10 +38,33 @@ final class MplClient
         private readonly CacheInterface $cache,
         private readonly string $clientId,
         #[SensitiveParameter]
-        private readonly string $clientSecret,
+        string $clientSecret,
         private readonly string $accountingCode,
         private readonly string $host = self::SANDBOX_HOST,
-    ) {}
+    ) {
+        SecretVault::put($this, ['clientSecret' => $clientSecret]);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function __debugInfo(): array
+    {
+        return [
+            'clientId' => $this->clientId,
+            'clientSecret' => '[redacted]',
+            'accountingCode' => $this->accountingCode,
+            'host' => $this->host(),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function jsonSerialize(): array
+    {
+        return $this->__debugInfo();
+    }
 
     public function host(): string
     {
@@ -113,7 +141,7 @@ final class MplClient
             }
 
             $response = $this->transport->send('POST', $this->host().'/oauth2/token', [
-                'auth' => [$this->clientId, $this->clientSecret],
+                'auth' => [$this->clientId, SecretVault::string($this, 'clientSecret')],
                 'form_params' => ['grant_type' => 'client_credentials'],
                 'headers' => ['Accept' => 'application/json'],
             ]);

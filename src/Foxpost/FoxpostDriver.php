@@ -22,6 +22,7 @@ use AppForge\HuCarriers\Http\Transport;
 use AppForge\HuCarriers\Support\AbstractDriver;
 use AppForge\HuCarriers\Support\Arr;
 use AppForge\HuCarriers\Support\HungarianPhoneNormalizer;
+use AppForge\HuCarriers\Support\Money;
 use AppForge\HuCarriers\Support\PickupPointFilter;
 use DateTimeImmutable;
 use Exception;
@@ -285,7 +286,7 @@ class FoxpostDriver extends AbstractDriver
             'recipientPhone' => HungarianPhoneNormalizer::normalizeMobile($recipient->phone),
             'recipientEmail' => trim($recipient->email),
             'size' => $this->size($request),
-            'cod' => $request->isCod() ? (int) round((float) $request->getCodAmount()) : 0,
+            'cod' => $request->isCod() ? Money::wholeForints((float) $request->getCodAmount(), 'foxpost', 'COD amount') : 0,
             'comment' => self::truncate($request->getContent(), 50),
             'fragile' => $request->getOption('fragile') === true ? true : null,
         ], static fn (mixed $value): bool => $value !== null && $value !== '');
